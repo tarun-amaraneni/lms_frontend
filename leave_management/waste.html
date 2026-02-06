@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Leave Requests</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: #f3f4f6;
+            min-height: 100vh;
+        }
+
+        .container {
+            padding: 30px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 14px 16px;
+            text-align: left;
+        }
+
+        th {
+            background: #111827;
+            color: #fff;
+            font-weight: 500;
+        }
+
+        tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .PENDING {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .APPROVED {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .REJECTED {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .actions a {
+            padding: 6px 12px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-right: 5px;
+        }
+
+        .approve {
+            background: #10b981;
+            color: #fff;
+        }
+
+        .reject {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        .approve:hover { background: #059669; }
+        .reject:hover { background: #dc2626; }
+
+        .back {
+            margin-top: 20px;
+            display: inline-block;
+            text-decoration: none;
+            color: #2563eb;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📋 Leave Requests</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Type</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for leave in leaves %}
+            <tr>
+                <td>{{ leave.employee.username }}</td>
+                <td>{{ leave.leave_type }}</td>
+                <td>{{ leave.start_date }}</td>
+                <td>{{ leave.end_date }}</td>
+                <td>
+                    <span class="badge {{ leave.status }}">
+                        {{ leave.status }}
+                    </span>
+                </td>
+                <td class="actions">
+                    {% if leave.status == 'PENDING' %}
+                        <a href="{% url 'leave_action' leave.id 'approve' %}" class="approve">Approve</a>
+                        <a href="{% url 'leave_action' leave.id 'reject' %}" class="reject">Reject</a>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6">No leave requests found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{% url 'manager_dashboard' %}" class="back">← Back to Dashboard</a>
+</div>
+
+</body>
+</html>
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manager Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+        }
+
+        .container {
+            padding: 30px;
+        }
+
+        h2 {
+            color: #fff;
+            margin-bottom: 25px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            margin: 0;
+            font-size: 20px;
+            color: #444;
+        }
+
+        .card p {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 10px 0 0;
+        }
+
+        .pending { border-top: 5px solid #f59e0b; }
+        .approved { border-top: 5px solid #10b981; }
+        .rejected { border-top: 5px solid #ef4444; }
+
+        .actions {
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 22px;
+            background: #111827;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            background: #000;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>👔 Manager Dashboard</h2>
+
+    <div class="stats">
+        <div class="card pending">
+            <h3>Pending Requests</h3>
+            <p>{{ pending }}</p>
+        </div>
+
+        <div class="card approved">
+            <h3>Approved</h3>
+            <p>{{ approved }}</p>
+        </div>
+
+        <div class="card rejected">
+            <h3>Rejected</h3>
+            <p>{{ rejected }}</p>
+        </div>
+    </div>
+
+    <div class="actions">
+        <a href="{% url 'manager_leave_list' %}" class="btn">View Leave Requests</a>
+    </div>
+</div>
+
+</body>
+</html>
